@@ -1,0 +1,86 @@
+[
+ {
+  "rule": "fully_allocated",
+  "limit": "weights + cash = 100%",
+  "value": "100.0000%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "long_only",
+  "limit": "no short positions",
+  "value": "min 0.0000%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "cash_band",
+  "limit": "0.50% to 5.00%",
+  "value": "3.00%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "single_name_limit",
+  "limit": "<= 9.00%",
+  "value": "9.00% (CMBR)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "active_weight_limit",
+  "limit": "|w - b| <= 3.50%",
+  "value": "3.50% (QRTZ)",
+  "status": "PASS",
+  "detail": "restricted names exempt"
+ },
+ {
+  "rule": "restricted_list",
+  "limit": "no holdings",
+  "value": "none held",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "sector_limit",
+  "limit": "<= 40.00%",
+  "value": "23.14% (Industrials)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "sector_active_limit",
+  "limit": "|active| <= 7.00%",
+  "value": "3.67% (Financials)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "tracking_error",
+  "limit": "<= 3.00%",
+  "value": "2.53%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "turnover",
+  "limit": "<= 25.00% one-way",
+  "value": "25.00%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "min_holdings",
+  "limit": ">= 12",
+  "value": "23",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "diversification_5_25",
+  "limit": "positions > 5% total <= 25%",
+  "value": "17.04% in 2 names",
+  "status": "PASS",
+  "detail": ""
+ }
+]

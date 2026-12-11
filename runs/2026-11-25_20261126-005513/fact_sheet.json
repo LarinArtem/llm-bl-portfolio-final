@@ -1,0 +1,68 @@
+{
+ "as_of": "2026-11-25",
+ "information_cutoff": "2026-11-24",
+ "status": "PENDING_APPROVAL",
+ "names_reviewed": 30,
+ "views": 16,
+ "findings_verified": 548,
+ "findings_dropped": 0,
+ "top_buys": [
+  {
+   "ticker": "XOM",
+   "trade": "+2.60%"
+  },
+  {
+   "ticker": "CVX",
+   "trade": "+2.57%"
+  },
+  {
+   "ticker": "LLY",
+   "trade": "+1.78%"
+  }
+ ],
+ "top_sells": [
+  {
+   "ticker": "PFE",
+   "trade": "-2.12%"
+  },
+  {
+   "ticker": "NEE",
+   "trade": "-1.31%"
+  },
+  {
+   "ticker": "HON",
+   "trade": "-1.30%"
+  }
+ ],
+ "view_drivers": [
+  {
+   "ticker": "META",
+   "alpha": "-2.18%",
+   "confidence": "0.42",
+   "evidence": "Meta booked a $9.89 billion charge in Q3 for the August 2026 multistate attorneys general agreement. G&A expenses more than quadrupled and operating income fell 37% year over year despite 26% revenue growth."
+  },
+  {
+   "ticker": "AAPL",
+   "alpha": "-1.91%",
+   "confidence": "0.42",
+   "evidence": "New disclosure says industry-wide shortages and rising costs for advanced semiconductors, memory and storage are hitting the company, and it expects them to worsen for memory and storage. Price increases may not offset the cost pressure and could reduce demand."
+  },
+  {
+   "ticker": "MSFT",
+   "alpha": "-1.86%",
+   "confidence": "0.42",
+   "evidence": "Revenue rose 19% on Azure growth of 48% and growth in Agents and Infra. Operating income rose 21%. Devices and Consumer revenue fell, led by Windows OEM and devices."
+  }
+ ],
+ "turnover": "12.94%",
+ "estimated_cost": "$2,358",
+ "tracking_error_before": "2.47%",
+ "tracking_error_after": "2.03%",
+ "volatility_before": "12.81%",
+ "volatility_after": "13.13%",
+ "beta_after": "0.96",
+ "compliance": "all rules pass",
+ "attention": [
+  "1 filing passage(s) withheld from the LLM as possible prompt injection"
+ ]
+}

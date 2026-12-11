@@ -1,0 +1,54 @@
+# Model and data settings. Paths are relative to the project folder.
+# Anything not listed here uses the default in llmbl/config.py.
+
+portfolio_value: 10000000        # used when holdings.csv gives weights rather than share counts
+data_label: ""                   # optional banner printed on every report
+
+data:
+  # REQUIRED for live runs. The SEC blocks requests without a contact address.
+  # Format: "Your Name your.email@university.edu". Put your own value in config/settings.local.yaml
+  # (git-ignored, merged over this file) or the SEC_USER_AGENT environment variable, not here.
+  sec_user_agent: ""
+  history_start: "2021-01-01"    # how far back to pull prices and filings
+  price_source: yahoo            # yahoo | csv  (csv: set price_csv_dir to a folder of <TICKER>.csv files)
+  filing_lag_days: 1             # a filing is used from the trading day after it is filed
+  max_filing_age_days: 150       # older than this: research is stale, no view
+
+research:
+  provider: anthropic            # anthropic (needs ANTHROPIC_API_KEY) | mock (keyword reader, no API)
+  model: claude-sonnet-5-5
+  max_tokens: 16000              # output cap per call, thinking included (Haiku 5.5 thinks ~3,000 tokens); billed only for tokens used
+  anonymize: true                # hide company name/ticker from the LLM (reduces look-ahead in backtests). Applies to
+                                 # every command: set false for live `run`s, which do not need it (and re-use their cache)
+  effort: null                   # null = model default (high on Sonnet 5.5) | low | medium | high | xhigh | max
+  structured_output: false       # true: the API enforces the findings JSON schema (no malformed replies)
+  max_calls_per_filing: 3        # 1 = cheaper: only the most-changed passages that fit in one call
+  concurrency: 4                 # companies researched at once with the API; lower to 1-2 on rate-limit (429) errors
+  compact_diff: true             # reworded passages: changed sentences marked, unchanged ones sent once (false = old format)
+  skip_date_only_changes: true   # do not send passages whose only change is a date roll-forward
+
+views:
+  ic: 0.05                       # ASSUMED information coefficient. Validate with `backtest` before trusting it.
+  ic_mode: calibrated            # fixed | calibrated (backtest only: shrink toward the IC measured so far, floor at 0)
+  min_materiality: 3             # findings rated 1-2 (of 5) stay in the audit trail but do not move the score
+  alpha_cap: 0.06
+  half_life_days: 90
+  priced_in_enabled: true
+  momentum_view: false           # optional price-momentum view, applied identically to every backtest arm
+
+risk:
+  lookback_days: 504
+  risk_aversion: 2.5
+  tau: 0.05
+  risk_free: 0.04
+  optimizer_cov: sample          # sample: no views = hold the benchmark | posterior: benchmark / (1 + tau), the rest cash
+
+optimizer:
+  cost_bps: 10
+  min_trade: 0.0005
+
+backtest:
+  start: "2023-01-01"
+  rebalance: monthly             # monthly | quarterly | filings (after each batch of new 10-K/10-Q filings)
+  batch_days: 7                  # filings only: a batch stays open this many calendar days after its first filing
+  trade_lag_days: 1

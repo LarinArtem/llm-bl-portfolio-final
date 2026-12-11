@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM views + Black-Litterman: pipeline demo</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,.10); --wash: rgba(37,125,224,.08);
+  --pos: #257de0; --neg: #ec4647; --neutral: #8a8a8a; --accent: #257de0; --on-accent: #ffffff;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --bench: #8a8a8a;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,.10); --wash: rgba(51,140,237,.14);
+    --pos: #338ced; --neg: #eb6263; --neutral: #8a8a8a; --accent: #338ced; --on-accent: #ffffff;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --bench: #8a8a8a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+header.top { padding: 22px 0 14px; }
+header.top h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -.01em; }
+header.top p { margin: 4px 0 0; color: var(--ink2); max-width: 78ch; }
+.runline { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--ink2); }
+.runline b { color: var(--ink); font-weight: 600; }
+.banner { margin-top: 10px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); font-size: 13px; font-weight: 600; }
+
+.status { display: inline-flex; align-items: center; gap: 7px; padding: 3px 10px 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 13px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--warn); flex: none; }
+.dot.good { background: var(--good); } .dot.crit { background: var(--crit); }
+
+nav.steps { position: sticky; top: 0; z-index: 5; background: var(--page); padding: 8px 0 10px; border-bottom: 1px solid var(--border); }
+.steps .row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(128px, 1fr); gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+.step { position: relative; text-align: left; padding: 8px 10px 9px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; min-width: 0; }
+.step:hover { background: var(--wash); }
+.step[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 -3px 0 var(--accent); }
+.step .n { display: flex; justify-content: space-between; align-items: center; gap: 6px; white-space: nowrap; font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .05em; }
+.step .t { font-weight: 650; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step .m { font-size: 12.5px; color: var(--ink2); }
+.who { font-size: 10.5px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--border); color: var(--ink2); vertical-align: middle; }
+.who.llm { border-color: var(--accent); color: var(--ink); }
+
+main { padding: 20px 0 60px; }
+.phead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; margin-bottom: 4px; }
+.phead h2 { margin: 0; font-size: 20px; font-weight: 650; }
+.lead { margin: 0 0 16px; color: var(--ink2); max-width: 82ch; }
+h3 { margin: 0 0 8px; font-size: 15px; font-weight: 650; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; min-width: 0; }
+.card > .sub { margin: -4px 0 10px; color: var(--ink2); font-size: 13px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; align-items: start; margin-bottom: 14px; }
+.cols > .card { margin-bottom: 0; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; text-align: left; display: flex; flex-direction: column; justify-content: flex-start; }
+button.tile { cursor: pointer; } button.tile:hover { background: var(--wash); }
+.tile .l { font-size: 12.5px; color: var(--ink2); }
+.tile .v { font-size: 24px; font-weight: 650; line-height: 1.2; letter-spacing: -.01em; }
+.tile .d { font-size: 12.5px; color: var(--ink2); }
+.flow { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+.flow .tile { position: relative; }
+.flow .tile:not(:last-child)::after { content: "\203A"; position: absolute; right: -9px; top: 50%; transform: translateY(-50%); color: var(--ink2); font-size: 18px; z-index: 1; }
+
+.roles h3 { display: flex; align-items: center; gap: 8px; }
+.roles p { margin: 0; color: var(--ink2); font-size: 14px; }
+
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { font-weight: 600; color: var(--ink2); font-size: 12.5px; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tr.pick { cursor: pointer; } tr.pick:hover td { background: var(--wash); }
+.muted { color: var(--ink2); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.chip { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.chip:hover { background: var(--wash); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--wash); font-weight: 600; }
+.chip .c { color: var(--ink2); font-size: 12px; font-weight: 400; }
+.glyph { font-size: 10px; line-height: 1; } .glyph.pos { color: var(--pos); } .glyph.neg { color: var(--neg); } .glyph.neu { color: var(--neutral); }
+.glyph.ok { color: var(--good); font-size: 13px; font-weight: 700; } .glyph.bad { color: var(--crit); font-size: 13px; font-weight: 700; }
+
+.finding { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: var(--surface); }
+.finding.dropped { border-style: dashed; }
+.finding .tags { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; font-size: 12.5px; color: var(--ink2); }
+.finding .tags .dir { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: 650; text-transform: capitalize; }
+.finding .tags .id { margin-left: auto; font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+.finding p { margin: 8px 0; }
+.quote { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--axis); background: var(--page); border-radius: 0 6px 6px 0; font-size: 13.5px; }
+.check { display: flex; gap: 6px; align-items: baseline; margin-top: 3px; font-size: 12.5px; color: var(--ink2); }
+.pips { letter-spacing: 1px; color: var(--ink); }
+
+.formula { font-family: ui-monospace, Consolas, monospace; font-size: 13px; padding: 8px 12px; background: var(--page); border-radius: 8px; overflow-x: auto; white-space: nowrap; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 8px; }
+.rule { display: flex; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+.rule b { display: block; font-weight: 600; } .rule span { color: var(--ink2); }
+pre.cmd { margin: 8px 0; padding: 10px 12px; background: var(--page); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px ui-monospace, Consolas, monospace; user-select: all; }
+.btn { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+.btn:hover { background: var(--wash); }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; }
+.pager .hint { font-size: 12.5px; color: var(--ink2); }
+ul.plain { margin: 0; padding-left: 18px; } ul.plain li { margin: 2px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 6px; font-size: 13px; color: var(--ink2); }
+.legend .k { display: inline-flex; align-items: center; gap: 6px; } .legend b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid; border-radius: 2px; }
+
+svg { display: block; width: 100%; overflow: visible; }
+svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+svg text { fill: var(--ink2); font-size: 12px; }
+svg text.lab { fill: var(--ink); font-weight: 600; } svg text.val { fill: var(--ink); font-variant-numeric: tabular-nums; }
+svg .gridl { stroke: var(--grid); stroke-width: 1; } svg .axisl { stroke: var(--axis); stroke-width: 1; }
+svg .hit { fill: transparent; outline: none; } svg g.row:hover .bar, svg g.row:focus-within .bar { opacity: .78; }
+svg g.row.click { cursor: pointer; } svg g.row:focus-within .hit { stroke: var(--accent); stroke-width: 1; }
+#tip { position: fixed; z-index: 20; pointer-events: none; display: none; min-width: 150px; max-width: 320px; padding: 8px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0,0,0,.16); font-size: 12.5px; }
+#tip .th { font-weight: 650; margin-bottom: 4px; }
+#tip .tr { display: flex; justify-content: space-between; gap: 14px; color: var(--ink2); }
+#tip .tr b { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+#tip .tr i { display: inline-block; width: 12px; border-top: 2.5px solid; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+footer { color: var(--ink2); font-size: 12.5px; padding: 14px 0 30px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>LLM views + Black-Litterman portfolio construction</h1>
+    <p>An LLM reads what changed in each company's latest 10-K or 10-Q. Code checks what it says, turns it into views and proposes trades. A person approves.</p>
+    <div class="runline" id="runline"></div>
+    <div id="banner"></div>
+  </header>
+</div>
+<nav class="steps" aria-label="Pipeline stages"><div class="wrap"><div class="row" role="tablist" id="steps"></div></div></nav>
+<div class="wrap">
+  <main id="panel" role="tabpanel"></main>
+  <footer id="foot"></footer>
+</div>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+const M = D.meta, F = D.funnel;
+
+/* ---------- small helpers: every piece of data goes in as a text node ---------- */
+function make(ns, tag, attrs, kids) {
+  const e = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
+  for (const k in attrs || {}) {
+    const v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false || c === "") continue;
+    e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+const h = (tag, attrs, ...kids) => make(null, tag, attrs, kids);
+const s = (tag, attrs, ...kids) => make("http://www.w3.org/2000/svg", tag, attrs, kids);
+const MINUS = "−";
+const fix = (x, d) => (x < 0 ? MINUS : "") + Math.abs(x).toFixed(d);
+const pct = (x, d = 2) => x == null ? "n/a" : fix(x * 100, d) + "%";
+const spct = (x, d = 2) => x == null ? "n/a" : (x >= 0 ? "+" : "") + pct(x, d);
+const num = (x, d = 2) => x == null ? "n/a" : fix(x, d);
+const int = x => x == null ? "n/a" : Math.round(x).toLocaleString("en-US");
+const money = x => x == null ? "n/a" : x >= 1e6 ? "$" + (x / 1e6).toFixed(1) + "M" : "$" + int(x);
+const words = t => String(t || "").replace(/_/g, " ");
+const cap = t => { t = words(t); return t.charAt(0).toUpperCase() + t.slice(1); };
+const link = (url, text) => /^https:\/\//.test(url || "") ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, text) : text;
+
+function table(cols, rows, onPick) {
+  return h("div", { class: "tablewrap" }, h("table", null,
+    h("thead", null, h("tr", null, cols.map(c => h("th", { class: c.num && "num" }, c.h)))),
+    h("tbody", null, rows.map(r => h("tr", onPick ? { class: "pick", onclick: () => onPick(r), title: "Show the evidence" } : null,
+      cols.map(c => h("td", { class: c.num && "num" }, c.v(r))))))));
+}
+const tile = (label, value, detail, go) => h(go ? "button" : "div", { class: "tile", onclick: go && (() => show(go)) },
+  h("div", { class: "l" }, label), h("div", { class: "v" }, value), detail && h("div", { class: "d" }, detail));
+const card = (title, sub, ...kids) => h("section", { class: "card" }, title && h("h3", null, title), sub && h("p", { class: "sub" }, sub), kids);
+
+/* ---------- tooltip ---------- */
+const tip = document.getElementById("tip");
+function showTip(x, y, title, rows) {
+  tip.replaceChildren(h("div", { class: "th" }, title), ...rows.map(r => h("div", { class: "tr" },
+    h("span", null, r.color && h("i", { style: "border-color:" + r.color }), r.k), h("b", null, r.v))));
+  tip.style.display = "block";
+  const w = tip.offsetWidth, ht = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - w - 8)) + "px";
+  tip.style.top = Math.max(8, Math.min(y + 14, innerHeight - ht - 8)) + "px";
+}
+const hideTip = () => { tip.style.display = "none"; };
+
+/* ---------- charts ---------- */
+function niceStep(span, target) {
+  const raw = span / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return (m >= 5 ? 5 : m >= 2 ? 2 : 1) * p;
+}
+/* Horizontal bars around zero. rows: {label, value, title, tip:[{k,v}]}. Colour carries the sign. */
+function barChart(host, rows, opt) {
+  host.replaceChildren();
+  const W = Math.max(340, host.clientWidth), rowH = 26, bh = 14, top = 4, bottom = 38, labW = 56, valW = 62;
+  const H = top + rows.length * rowH + bottom;
+  const max = Math.max(...rows.map(r => Math.abs(r.value)), 1e-9);
+  const x0 = labW + valW, x1 = W - valW, mid = (x0 + x1) / 2, half = (x1 - x0) / 2;
+  const X = v => mid + v / max * half;
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": opt.label });
+  const step = niceStep(max, W < 560 ? 1.5 : 2.5), k = Math.floor(max / step + 1e-9);
+  for (let i = -k; i <= k; i++) {
+    const v = i * step;
+    svg.append(s("line", { class: i ? "gridl" : "axisl", x1: X(v), x2: X(v), y1: top, y2: H - bottom + 4 }),
+      s("text", { x: X(v), y: H - bottom + 18, "text-anchor": "middle" }, i ? opt.tick(v) : "0"));
+  }
+  svg.append(s("text", { x: mid, y: H - 3, "text-anchor": "middle" }, opt.axis));
+  rows.forEach((r, i) => {
+    const y = top + i * rowH + (rowH - bh) / 2, x = X(r.value), dir = r.value >= 0 ? 1 : -1;
+    const rad = Math.min(4, Math.abs(x - mid));
+    const bar = `M${mid},${y}H${x - dir * rad}Q${x},${y} ${x},${y + rad}V${y + bh - rad}Q${x},${y + bh} ${x - dir * rad},${y + bh}H${mid}Z`;
+    const hit = s("rect", { class: "hit", x: 0, y: top + i * rowH, width: W, height: rowH, tabindex: 0, "aria-label": `${r.label}: ${opt.fmt(r.value)}` });
+    hit.addEventListener("pointermove", e => showTip(e.clientX, e.clientY, r.title || r.label, r.tip));
+    hit.addEventListener("pointerleave", hideTip);
+    hit.addEventListener("focus", () => { const b = hit.getBoundingClientRect(); showTip(b.left + labW, b.bottom - 8, r.title || r.label, r.tip); });
+    hit.addEventListener("blur", hideTip);
+    if (opt.onPick) {
+      hit.addEventListener("click", () => opt.onPick(r));
+      hit.addEventListener("keydown", e => { if (e.key === "Enter") opt.onPick(r); });
+    }
+    svg.append(s("g", { class: "row" + (opt.onPick ? " click" : "") },
+      s("text", { class: "lab", x: labW - 8, y: y + bh - 3, "text-anchor": "end" }, r.label),
+      s("path", { class: "bar", d: bar, fill: dir > 0 ? "var(--pos)" : "var(--neg)" }),
+      s("text", { class: "val", x: x + dir * 6, y: y + bh - 3, "text-anchor": dir > 0 ? "start" : "end" }, opt.fmt(r.value)), hit));
+  });
+  host.append(svg);
+}
+
+const SERIES = { llm_views: ["LLM views", "var(--s1)"], keyword_views: ["Keyword views", "var(--s2)"],
+  no_views: ["No views", "var(--s3)"], equal_weight: ["Equal weight", "var(--s4)"], benchmark: ["Benchmark", "var(--bench)"] };
+const seriesName = k => (SERIES[k] || [cap(k)])[0];
+const seriesColor = k => (SERIES[k] || [0, "var(--bench)"])[1];
+/* Growth of 1 for each portfolio on one shared axis, with a crosshair readout of every series. */
+function lineChart(host, dates, series) {
+  host.replaceChildren();
+  const keys = Object.keys(series).sort((a, b) => (a === "benchmark") - (b === "benchmark"));   // legend: benchmark last
+  const W = Math.max(340, host.clientWidth), H = 330, m = { l: 44, r: 14, t: 8, b: 26 }, n = dates.length;
+  let lo = Infinity, hi = -Infinity;
+  for (const k of keys) for (const v of series[k]) if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  const step = niceStep(hi - lo || 1, 5);
+  lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
+  const X = i => m.l + (W - m.l - m.r) * i / Math.max(1, n - 1), Y = v => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+  host.append(h("div", { class: "legend" }, keys.map(k => h("span", { class: "k" },
+    h("i", { style: "border-color:" + seriesColor(k) }), seriesName(k), h("b", null, num(series[k][n - 1]))))));
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: "img",
+    "aria-label": "Growth of 1 for each portfolio. Left and right arrow keys read the values." });
+  for (let i = 0; lo + i * step <= hi + 1e-9; i++) {
+    const v = lo + i * step;
+    svg.append(s("line", { class: "gridl", x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }),
+      s("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, v.toFixed(step < 0.1 ? 2 : 1)));
+  }
+  let year = "";
+  dates.forEach((d, i) => {
+    if (d.slice(0, 4) === year) return;
+    year = d.slice(0, 4);
+    if (X(i) < W - m.r - 24) svg.append(s("text", { x: X(i), y: H - 6, "text-anchor": i ? "middle" : "start" }, year));
+  });
+  for (const k of keys.slice().reverse()) {   // benchmark is drawn first, underneath
+    let d = "", pen = false;
+    series[k].forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
+    svg.append(s("path", { d, fill: "none", stroke: seriesColor(k), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  }
+  const cross = s("line", { class: "axisl", y1: m.t, y2: H - m.b, visibility: "hidden" });
+  const dots = keys.map(k => s("circle", { r: 4.5, fill: seriesColor(k), stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }));
+  svg.append(cross, ...dots);
+  let at = n - 1;
+  function mark(i, px, py) {
+    at = Math.max(0, Math.min(n - 1, i));
+    cross.setAttribute("x1", X(at)); cross.setAttribute("x2", X(at)); cross.setAttribute("visibility", "visible");
+    keys.forEach((k, j) => {
+      const v = series[k][at];
+      dots[j].setAttribute("visibility", v == null ? "hidden" : "visible");
+      if (v != null) { dots[j].setAttribute("cx", X(at)); dots[j].setAttribute("cy", Y(v)); }
+    });
+    showTip(px, py, dates[at], keys.map(k => ({ k: seriesName(k), v: num(series[k][at]), color: seriesColor(k), n: series[k][at] }))
+      .sort((a, b) => (b.n ?? -1) - (a.n ?? -1)));
+  }
+  const clear = () => { cross.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); hideTip(); };
+  svg.addEventListener("pointermove", e => {
+    const b = svg.getBoundingClientRect(), sc = b.width / W;
+    mark(Math.round((e.clientX - b.left - m.l * sc) / ((W - m.l - m.r) * sc) * (n - 1)), e.clientX, e.clientY);
+  });
+  svg.addEventListener("pointerleave", clear);
+  svg.addEventListener("blur", clear);
+  svg.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault(); e.stopPropagation();
+    const b = svg.getBoundingClientRect(), next = Math.max(0, Math.min(n - 1, at + (e.key === "ArrowRight" ? 1 : -1)));
+    mark(next, b.left + X(next) * b.width / W, b.top + 20);
+  });
+  host.append(svg);
+}
+
+/* ---------- status ---------- */
+const STATUS = { PENDING_APPROVAL: ["Pending approval", ""], PENDING_APPROVAL_WAIVER_REQUIRED: ["Pending approval, waiver required", ""],
+  ESCALATE_COMPLIANCE_BREACH: ["Compliance breach, escalate", "crit"], NO_PROPOSAL: ["No proposal", "crit"] };
+function statusNow() {
+  if (D.approval) return D.approval.decision === "approve" ? ["Approved by " + D.approval.reviewer, "good"] : ["Rejected by " + D.approval.reviewer, "crit"];
+  return STATUS[M.status] || [cap(M.status), ""];
+}
+const statusBadge = () => { const [t, c] = statusNow(); return h("span", { class: "status" }, h("span", { class: "dot " + c }), t); };
+
+/* ---------- stages ---------- */
+const STEPS = [
+  { id: "overview", title: "Overview", who: "", metric: "The idea" },
+  { id: "mandate", n: 1, title: "Mandate", who: "Human", metric: `${F.names} stocks, ${money(M.nav)}` },
+  { id: "filings", n: 2, title: "Filings", who: "Code", metric: `${F.filings} companies` },
+  { id: "research", n: 3, title: "LLM research", who: "LLM", metric: `${int(F.findings)} findings` },
+  { id: "views", n: 4, title: "Views", long: "Checks and views", who: "Code", metric: `${F.views} views` },
+  { id: "portfolio", n: 5, title: "Portfolio", who: "Code", metric: `${F.trades} trades` },
+  { id: "approval", n: 6, title: "Approval", who: "Human", metric: statusNow()[0] },
+  { id: "backtest", n: 7, title: "Backtest", who: "Code", metric: D.backtest ? `${(D.backtest.tests || {}).decisions ?? "?"} decision dates` : "not run yet" },
+];
+const whoTag = w => w && h("span", { class: "who" + (w === "LLM" ? " llm" : "") }, w);
+function head(step, lead) {
+  return [h("div", { class: "phead" }, h("h2", null, (step.n ? step.n + ". " : "") + (step.long || step.title), " ", whoTag(step.who))),
+    lead && h("p", { class: "lead" }, lead)];
+}
+
+const PANELS = {};
+
+PANELS.overview = st => [
+  head(st, "Each tab is one step. The tag shows who does it: a person, code or the LLM."),
+  h("div", { class: "tiles flow" },
+    tile("Companies", int(F.filings), "latest filing vs the one before", "filings"),
+    tile("Changed passages", int(F.passages_sent), "read by the LLM", "research"),
+    tile("Findings", int(F.findings), "each backed by a quote", "research"),
+    tile("Verified", int(F.verified), `${int(F.discarded)} failed the checks`, "views"),
+    tile("Views", int(F.views), "used by Black-Litterman", "views"),
+    tile("Trades", int(F.trades), `${F.rules_pass} of ${F.rules} rules pass`, "portfolio")),
+  h("div", { class: "cols roles" },
+    card(["The LLM reads", whoTag("LLM")], null, h("p", null, "Only the changed passages. For each change it gives a direction, how much it matters and how sure it is, with a quote. It never picks stocks or weights.")),
+    card(["Code checks and decides", whoTag("Code")], null, h("p", null, "Each quote must be in the filing and each claim about figures must match the reported numbers. A fixed formula turns the rest into views; the optimiser builds the portfolio.")),
+    card(["A person approves", whoTag("Human")], null, h("p", null, "People set the limits. Nothing trades until a named person approves."))),
+  M.narrative && card("Summary", null, h("p", { style: "margin:0" }, M.narrative)),
+];
+
+PANELS.mandate = st => {
+  const sectors = new Set(D.trades.map(t => t.sector));
+  return [
+    head(st, "People choose the stocks, the current holdings and the limits. The pipeline never changes them."),
+    h("div", { class: "tiles" },
+      tile("Portfolio value", money(M.nav)), tile("Stocks", int(F.names), `${sectors.size} sectors`),
+      tile("Cash now", pct(M.cash_before)), tile("Decision date", M.as_of, "uses filings public by " + M.cutoff)),
+    h("div", { class: "cols" },
+      card("Investment policy limits", null,
+        table([{ h: "Rule", v: r => cap(r.rule) }, { h: "Limit", v: r => r.limit }], D.compliance)),
+      card("Stocks and current holdings", null,
+        table([{ h: "Ticker", v: r => h("b", null, r.ticker) }, { h: "Company", v: r => r.name || "" }, { h: "Sector", v: r => r.sector },
+          { h: "Current", num: 1, v: r => pct(r.current) }, { h: "Benchmark", num: 1, v: r => pct(r.benchmark) }], D.trades))),
+  ];
+};
+
+function issueText(t) {
+  let m;
+  if ((m = /^passages_dropped_for_budget:(\d+)$/.exec(t))) return `${m[1]} passages not read (size limit)`;
+  if ((m = /^possible_prompt_injection:(.+)$/.exec(t))) return `passage ${m[1]} withheld: reads like an instruction to an AI`;
+  if ((m = /^section_not_found:([a-z_]+)(?::(new|prior)_filing)?/.exec(t)))
+    return (m[1] === "mdna" ? "MD&A" : cap(m[1])) + " not found" + (m[2] ? ` in the ${m[2] === "new" ? "new" : "previous"} filing` : "");
+  if (/^finding_rejected_schema:/.test(t)) return "a finding was rejected: wrong format";
+  if (/^llm_failed:/.test(t)) return "an LLM call failed";
+  return words(t);
+}
+/* "AMD 10-Q for period 2026-09-26 (filed 2026-11-04, 0000002488-26-000191)" -> "10-Q for period 2026-09-26 (filed 2026-11-04)" */
+const filingText = (s, ticker) => String(s || "").replace(ticker + " ", "").replace(/, \d{10}-\d{2}-\d{6}\)/, ")");
+PANELS.filings = st => [
+  head(st, "Each company's latest 10-K or 10-Q is compared with its previous one. Only changed passages in Risk Factors and MD&A go to the LLM."),
+  h("div", { class: "tiles" },
+    tile("Companies", int(F.filings)), tile("Changed passages", int(F.passages_changed)),
+    tile("Sent to the LLM", int(F.passages_sent), `in ${int(F.llm_calls)} calls`), tile("Withheld", int(F.withheld), "looked like instructions to an AI")),
+  card("Filings", null,
+    table([{ h: "Ticker", v: r => h("b", null, r.ticker) }, { h: "Latest filing", v: r => link(r.url, filingText(r.filing, r.ticker)) },
+      { h: "Compared with", v: r => filingText(r.prior, r.ticker) },
+      { h: "Changed", num: 1, v: r => int(r.passages_changed) }, { h: "Sent", num: 1, v: r => int(r.passages_sent) },
+      { h: "Notes", v: r => h("span", { class: "muted" }, r.issues.map(issueText).join("; ")) }], D.companies)),
+];
+
+/* ----- research: findings per company ----- */
+const DIR = { positive: ["▲", "pos"], negative: ["▼", "neg"], neutral: ["●", "neu"] };
+const dirGlyph = d => { const g = DIR[d] || DIR.neutral; return h("span", { class: "glyph " + g[1], "aria-hidden": "true" }, g[0]); };
+const byAlpha = D.views.slice().sort((a, b) => Math.abs(b.alpha) - Math.abs(a.alpha)).map(v => v.ticker);
+const R = { ticker: byAlpha.find(t => D.findings[t]) || Object.keys(D.findings)[0] || (D.companies[0] || {}).ticker, filter: "all", all: false };
+const matchText = e => e.match != null && e.match < 0.995 ? ` (${Math.round(e.match * 100)}% match)` : "";
+function evidenceCheck(e) {
+  if (e.result === "quote_found") return [h("span", { class: "glyph ok" }, "✓"), "Quote found in the filing" + matchText(e)];
+  if (!e.result) return [h("span", null, "–"), "Quote not checked"];
+  return [h("span", { class: "glyph bad" }, "✕"), `${cap(e.result)} (passage ${e.passage})` + matchText(e)];
+}
+function metricCheck(m) {
+  const claim = `Says ${words(m.name)} went ${m.direction}`;
+  if (m.check === "consistent") return [h("span", { class: "glyph ok" }, "✓"), claim + ": matches the reported figures"];
+  if (!m.check || m.check === "data_unavailable") return [h("span", null, "–"), claim + ": no reported figures to compare"];
+  if (m.check === "flat_in_data") return [h("span", null, "–"), claim + ": reported figures are flat"];
+  return [h("span", { class: "glyph bad" }, "✕"), claim + ": contradicted by the reported figures"];
+}
+function findingCard(f) {
+  const ok = f.status === "verified", mat = Math.max(0, Math.min(5, f.materiality || 0));
+  return h("article", { class: "finding" + (ok ? "" : " dropped") },
+    h("div", { class: "tags" },
+      h("span", { class: "dir" }, dirGlyph(f.direction), f.direction),
+      h("span", null, "Materiality ", h("span", { class: "pips", "aria-hidden": "true" }, "●".repeat(mat) + "○".repeat(5 - mat)), ` ${mat}/5`),
+      h("span", null, cap(f.category)),
+      f.confidence != null && h("span", null, "Confidence " + f.confidence.toFixed(2))),
+    h("p", null, f.summary),
+    f.evidence.map(e => [h("blockquote", { class: "quote" }, "“" + e.quote + "”"), h("div", { class: "check" }, evidenceCheck(e))]),
+    f.metric && h("div", { class: "check" }, metricCheck(f.metric)),
+    !ok && h("div", { class: "check" }, h("span", { class: "glyph bad" }, "✕"), h("b", null, "Discarded: " + words(f.reason || f.status) + ". Not used.")));
+}
+PANELS.research = st => {
+  const c = D.companies.find(x => x.ticker === R.ticker) || {}, all = D.findings[R.ticker] || [];
+  const view = D.views.find(v => v.ticker === R.ticker), kept = d => all.filter(f => f.direction === d && f.status === "verified");
+  const groups = { all, positive: kept("positive"), negative: kept("negative"), neutral: kept("neutral"), discarded: all.filter(f => f.status !== "verified") };
+  const list = (groups[R.filter] || all).slice().sort((a, b) => (b.materiality || 0) - (a.materiality || 0));
+  const shown = R.all ? list : list.slice(0, 6);
+  const pick = (k, v) => () => { R[k] = v; if (k !== "all") R.all = false; show("research", true); };
+  return [
+    head(st, "Each finding is the LLM's reading of one change, backed by a quote. The lines under it are code's checks."),
+    h("div", { class: "chips", role: "group", "aria-label": "Company" }, D.companies.map(x => {
+      const v = D.views.find(v => v.ticker === x.ticker);
+      return h("button", { class: "chip", "aria-pressed": String(x.ticker === R.ticker), onclick: pick("ticker", x.ticker), title: (x.name || x.ticker) + (v ? `, view ${spct(v.alpha)}` : ", no view") },
+        v && dirGlyph(v.alpha >= 0 ? "positive" : "negative"), x.ticker, h("span", { class: "c" }, (D.findings[x.ticker] || []).length));
+    })),
+    h("p", { class: "muted", style: "margin:-4px 0 12px;font-size:12.5px" }, "Pick a company. Number: its findings. Arrow: its view, up or down."),
+    card([R.ticker, c.name ? " · " + c.name : ""], null,
+      h("div", { class: "muted", style: "font-size:13.5px" }, link(c.url, filingText(c.filing, R.ticker)), c.prior && [h("br"), "compared with " + filingText(c.prior, R.ticker)]),
+      h("div", { class: "tiles", style: "margin:12px 0 0" },
+        tile("Passages read", int(c.passages_sent), `of ${int(c.passages_changed)} changed`),
+        tile("Findings", int(all.length), `${groups.positive.length} positive, ${groups.negative.length} negative, ${groups.neutral.length} neutral`),
+        tile("View", view ? spct(view.alpha) : "None", view ? `alpha a year, confidence ${num(view.confidence)}` : "too close to peers, or no usable text"))),
+    h("div", { class: "chips", role: "group", "aria-label": "Filter findings" }, Object.keys(groups).filter(k => k !== "discarded" || groups[k].length).map(k =>
+      h("button", { class: "chip", "aria-pressed": String(R.filter === k), onclick: pick("filter", k) }, k !== "all" && k !== "discarded" && dirGlyph(k), cap(k), h("span", { class: "c" }, groups[k].length)))),
+    list.length ? shown.map(findingCard) : h("p", { class: "muted" }, c.issues && c.issues.length ? "No findings: " + c.issues.map(issueText).join("; ") + "." : "No findings in this group."),
+    list.length > shown.length && h("button", { class: "btn", onclick: pick("all", true) }, `Show all ${list.length} findings`),
+  ];
+};
+
+const openEvidence = r => { R.ticker = r.ticker || r.label; R.filter = "all"; R.all = false; show("research"); };
+PANELS.views = st => {
+  const rows = D.views.slice().sort((a, b) => b.alpha - a.alpha), chart = h("div");
+  if (rows.length) queueMicrotask(() => barChart(chart, rows.map(v => ({ label: v.ticker, value: v.alpha, title: v.ticker + " view",
+    tip: [{ k: "Alpha", v: spct(v.alpha) }, { k: "Score", v: (v.z >= 0 ? "+" : "") + num(v.z) }, { k: "Confidence", v: num(v.confidence) },
+      { k: "Expected return", v: pct(v.prior) + " → " + pct(v.posterior) }] })),
+    { label: "Alpha of each view, in percent", axis: "Alpha, % a year", fmt: v => spct(v), tick: v => fix(v * 100, 1), onPick: openEvidence }));
+  const reasons = {};
+  Object.values(D.findings).flat().forEach(f => { if (f.status !== "verified" && f.reason !== "duplicate") reasons[f.reason || f.status] = (reasons[f.reason || f.status] || 0) + 1; });
+  const why = Object.keys(reasons).length ? Object.entries(reasons).map(([k, v]) => `${v} ${words(k)}`).join("; ") : F.duplicates ? `none failed a check; ${F.duplicates} duplicates merged` : "none failed a check";
+  return [
+    head(st, "Each company's checked findings become one score, compared with the other companies. A clear score becomes a view: alpha, an expected return above or below the benchmark-implied one."),
+    h("div", { class: "tiles" },
+      tile("Verified findings", int(F.verified), `of ${int(F.findings)}`), tile("Discarded", int(F.discarded), why),
+      tile("Views", int(F.views), `of ${int(F.names)} stocks`)),
+    card("From score to view", null,
+      h("div", { class: "formula" }, `alpha = IC (${num(M.ic)}) × residual volatility × score × fade with age × (1 − share already priced in)`),
+      h("p", { class: "muted", style: "margin:8px 0 0;font-size:13.5px" }, "The score is relative to peers. Confidence sets how far the view moves the expected return.")),
+    card("Views", rows.length ? "Select a bar or a row to see the evidence." : null,
+      rows.length ? chart : h("p", { class: "muted", style: "margin:0" }, "No views in this run: expected returns stay at the benchmark-implied values.")),
+    rows.length && card("View details", null, table([
+      { h: "Ticker", v: r => h("b", null, r.ticker) }, { h: "Score", num: 1, v: r => (r.z >= 0 ? "+" : "") + num(r.z) },
+      { h: "Alpha", num: 1, v: r => spct(r.alpha) }, { h: "Confidence", num: 1, v: r => num(r.confidence) },
+      { h: "Expected return, before → after", num: 1, v: r => pct(r.prior) + " → " + pct(r.posterior) },
+      { h: "Filing age", num: 1, v: r => int(r.age_days) + " d" },
+      { h: "Findings kept / dropped", num: 1, v: r => `${int(r.n_verified)} / ${int(r.n_dropped)}` }], rows, openEvidence)),
+  ];
+};
+
+PANELS.portfolio = st => {
+  const f = D.facts, moved = D.trades.filter(t => t.action !== "HOLD" && Math.abs(t.trade) >= 5e-5).sort((a, b) => b.trade - a.trade), chart = h("div");
+  if (moved.length) queueMicrotask(() => barChart(chart, moved.map(t => ({ label: t.ticker, value: t.trade, title: `${t.ticker} ${t.action}`,
+    tip: [{ k: "Trade", v: spct(t.trade) }, { k: "Current to proposed", v: pct(t.current) + " → " + pct(t.target) }, { k: "Benchmark", v: pct(t.benchmark) },
+      t.due_to_views != null && { k: "Due to views", v: spct(t.due_to_views) }, t.driver && { k: "Main driver", v: t.driver }].filter(Boolean) })),
+    { label: "Proposed change in weight by stock", axis: "Change in weight, percentage points", fmt: v => spct(v), tick: v => fix(v * 100, 1) }));
+  const all = D.trades.slice().sort((a, b) => Math.abs(b.trade) - Math.abs(a.trade));
+  const mark = c => c.status === "PASS" ? h("span", { class: "glyph ok", title: "Pass" }, "✓") : h("span", { class: "glyph bad", title: c.status }, "✕");
+  return [
+    head(st, "The optimiser balances expected return against risk and trading cost, within the limits. A separate compliance check then tests the result."),
+    h("div", { class: "tiles" },
+      tile("Turnover", f.turnover || "n/a"), tile("Trading cost", f.estimated_cost || "n/a"),
+      tile("Tracking error", f.tracking_error_after || "n/a", "was " + (f.tracking_error_before || "n/a")),
+      tile("Volatility", f.volatility_after || "n/a", "was " + (f.volatility_before || "n/a")),
+      tile("Cash", pct(M.cash_after), "was " + pct(M.cash_before))),
+    card("Proposed trades", null, moved.length ? chart : h("p", { class: "muted", style: "margin:0" }, "No trades proposed.")),
+    card(`Compliance: ${F.rules_pass} of ${F.rules} rules pass`, null,
+      h("div", { class: "rules" }, D.compliance.map(c => h("div", { class: "rule" }, mark(c), h("div", null, h("b", null, cap(c.rule)), h("span", null, `${c.value}  ·  limit ${c.limit}`)))))),
+    h("div", { class: "cols" },
+      card("By sector", null, table([{ h: "Sector", v: r => r.sector }, { h: "Current", num: 1, v: r => pct(r.current) }, { h: "Proposed", num: 1, v: r => pct(r.target) },
+        { h: "Benchmark", num: 1, v: r => pct(r.benchmark) }, { h: "Active", num: 1, v: r => spct(r.target - r.benchmark) }], D.sectors)),
+      card("By stock", "Due to views: the part of the trade the views caused.", table([
+        { h: "Ticker", v: r => h("b", null, r.ticker) }, { h: "Action", v: r => r.action }, { h: "Current", num: 1, v: r => pct(r.current) },
+        { h: "Proposed", num: 1, v: r => pct(r.target) }, { h: "Trade", num: 1, v: r => spct(r.trade) },
+        { h: "Due to views", num: 1, v: r => r.due_to_views == null ? "" : spct(r.due_to_views) }, { h: "Main driver", v: r => h("span", { class: "muted" }, r.driver) }], all))),
+  ];
+};
+
+PANELS.approval = st => {
+  const a = D.approval, attention = (D.facts.attention || []).concat(D.attention);
+  const cmd = `python -m llmbl approve --run "${M.run_dir}" --reviewer "Your Name" --decision approve --comment "..."`;
+  const copy = e => { const b = e.currentTarget; (navigator.clipboard ? navigator.clipboard.writeText(cmd) : Promise.reject()).then(() => { b.textContent = "Copied"; }, () => { b.textContent = "Select the text above to copy"; }); };
+  return [
+    head(st, "Nothing trades until a named person approves."),
+    h("div", { class: "cols" },
+      card("Decision", null, h("p", { style: "margin:0 0 10px" }, statusBadge()),
+        a ? h("ul", { class: "plain" }, h("li", null, `${cap(a.decision)} by ${a.reviewer} at ${a.decided_at}`), a.comment && h("li", null, "Comment: " + a.comment),
+              a.decision === "approve" && h("li", null, "Orders were written to approved_orders.csv in the run folder."))
+          : [h("p", { class: "muted", style: "margin:0;font-size:13.5px" }, "To approve, run this in the project folder:"),
+             h("pre", { class: "cmd" }, cmd), h("button", { class: "btn", onclick: copy }, "Copy command")]),
+      card("Needs attention", null, attention.length ? h("ul", { class: "plain" }, attention.map(t => h("li", null, t)))
+        : h("p", { class: "muted", style: "margin:0" }, "Nothing: all rules pass."))),
+    card("Data notes", null,
+      D.exceptions.length ? table([{ h: "Note", v: r => issueText(r.issue) }, { h: "Stocks", v: r => h("span", { class: "muted" }, r.tickers.join(", ")) }], D.exceptions)
+        : h("p", { class: "muted", style: "margin:0" }, "None.")),
+    card("Audit trail", null, h("p", { class: "muted", style: "margin:0;font-size:13.5px" }, `All files behind this page are in ${M.run_dir}. Model ${M.llm}, prompt version ${M.prompt_version}.`)),
+  ];
+};
+
+PANELS.backtest = st => {
+  const b = D.backtest, lead = "Paper portfolios rebuilt on every decision date, after trading costs. The question: do the LLM views beat the same portfolio without views?";
+  if (!b) return [head(st, lead), card("No backtest for this workspace yet", null,
+    h("p", { class: "muted", style: "margin:0 0 4px" }, "Run one, then regenerate this page:"),
+    h("pre", { class: "cmd" }, "python -m llmbl fetch --history\npython -m llmbl backtest --start 2023-01-01\npython -m llmbl dashboard"))];
+  const t = b.tests || {}, chart = h("div");
+  queueMicrotask(() => lineChart(chart, b.dates, b.series));
+  const diffs = Object.keys(t).filter(k => k.endsWith("_minus_no_views")).map(k => {
+    const d = t[k], ci = d.bootstrap_95ci || [], zero = ci.length === 2 && ci[0] <= 0 && ci[1] >= 0;
+    return tile(seriesName(k.replace("_minus_no_views", "")) + " vs No views", spct(d.annualised_difference),
+      "a year" + (ci.length === 2 ? `; 95% range ${spct(ci[0])} to ${spct(ci[1])}, ${zero ? "not significant" : "significant"}` : ""));
+  });
+  const ic = k => t[k] && tile(`IC, ${k.slice(3, 5)} days`, num(t[k].mean, 3), `rank correlation with later returns, t = ${num(t[k].t_stat_overlap_adjusted)}`);
+  return [
+    head(st, lead),
+    b.label && b.label !== M.label && h("div", { class: "banner", style: "margin:0 0 14px" }, b.label),
+    h("div", { class: "tiles" }, diffs, ic("ic_21d"), ic("ic_63d"), t.findings && tile("Verified findings", int(t.findings.verified), `${int(t.findings.dropped)} discarded`)),
+    card("Growth of $1, after trading costs", `${t.start || b.dates[0]} to ${t.end || b.dates[b.dates.length - 1]}, ${t.decisions ?? "?"} decision dates.`, chart),
+    card("Portfolio statistics", null, table([
+      { h: "Portfolio", v: r => h("b", null, seriesName(r.name)) }, { h: "Return p.a.", num: 1, v: r => pct(r.ann_return) }, { h: "Volatility", num: 1, v: r => pct(r.ann_vol) },
+      { h: "Sharpe", num: 1, v: r => num(r.sharpe) }, { h: "Max drawdown", num: 1, v: r => pct(r.max_drawdown) }, { h: "Tracking error", num: 1, v: r => pct(r.tracking_error) },
+      { h: "Information ratio", num: 1, v: r => num(r.info_ratio) }, { h: "Turnover p.a.", num: 1, v: r => pct(r.annual_turnover) }, { h: "Total cost", num: 1, v: r => pct(r.total_cost) }], b.metrics)),
+  ];
+};
+
+/* ---------- navigation ---------- */
+let current = "overview";
+const panel = document.getElementById("panel"), stepsEl = document.getElementById("steps");
+function show(id, keepScroll) {
+  const i = Math.max(0, STEPS.findIndex(x => x.id === id)), st = STEPS[i];
+  current = st.id; hideTip();
+  [...stepsEl.children].forEach((b, j) => { b.setAttribute("aria-selected", String(j === i)); if (j === i && !keepScroll) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+  panel.replaceChildren(...PANELS[st.id](st).flat(Infinity).filter(x => x != null && x !== false && x !== ""),
+    h("div", { class: "pager" },
+      i > 0 ? h("button", { class: "btn", onclick: () => show(STEPS[i - 1].id) }, "← " + STEPS[i - 1].title) : h("span"),
+      h("span", { class: "hint" }, "Arrow keys move between stages"),
+      i < STEPS.length - 1 ? h("button", { class: "btn primary", onclick: () => show(STEPS[i + 1].id) }, STEPS[i + 1].title + " →") : h("span")));
+  if (location.hash.slice(1) !== st.id) history.replaceState(null, "", "#" + st.id);
+  if (!keepScroll) scrollTo({ top: 0 });
+}
+stepsEl.append(...STEPS.map(st => h("button", { class: "step", role: "tab", "aria-selected": "false", onclick: () => show(st.id) },
+  h("div", { class: "n" }, h("span", null, st.n ? "Stage " + st.n : "Start"), whoTag(st.who)), h("div", { class: "t" }, st.title), h("div", { class: "m" }, st.metric))));
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  const i = STEPS.findIndex(x => x.id === current);
+  if (e.key === "ArrowRight" && i < STEPS.length - 1) show(STEPS[i + 1].id);
+  if (e.key === "ArrowLeft" && i > 0) show(STEPS[i - 1].id);
+});
+let resizeTimer, lastWidth = innerWidth;
+addEventListener("resize", () => { if (innerWidth === lastWidth) return; lastWidth = innerWidth; clearTimeout(resizeTimer); resizeTimer = setTimeout(() => show(current, true), 150); });
+addEventListener("hashchange", () => { const id = location.hash.slice(1); if (id !== current && PANELS[id]) show(id); });
+
+document.getElementById("runline").append(statusBadge(),
+  h("span", null, "Decision date ", h("b", null, M.as_of)), h("span", null, "Model ", h("b", null, M.llm)));
+if (M.label) document.getElementById("banner").append(h("div", { class: "banner" }, M.label));
+document.getElementById("foot").append(`Read-only view of ${M.run_dir}, made ${M.generated}.`);
+show(PANELS[location.hash.slice(1)] ? location.hash.slice(1) : "overview");
+</script>
+</body>
+</html>

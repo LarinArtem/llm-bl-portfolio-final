@@ -1,0 +1,68 @@
+{
+ "as_of": "2025-12-31",
+ "information_cutoff": "2025-12-30",
+ "status": "PENDING_APPROVAL",
+ "names_reviewed": 24,
+ "views": 16,
+ "findings_verified": 66,
+ "findings_dropped": 3,
+ "top_buys": [
+  {
+   "ticker": "SLTE",
+   "trade": "+5.52%"
+  },
+  {
+   "ticker": "VLTA",
+   "trade": "+2.95%"
+  },
+  {
+   "ticker": "DNMO",
+   "trade": "+2.60%"
+  }
+ ],
+ "top_sells": [
+  {
+   "ticker": "TRNT",
+   "trade": "-5.52%"
+  },
+  {
+   "ticker": "FNCH",
+   "trade": "-4.67%"
+  },
+  {
+   "ticker": "XYLO",
+   "trade": "-4.02%"
+  }
+ ],
+ "view_drivers": [
+  {
+   "ticker": "FNCH",
+   "alpha": "-1.40%",
+   "confidence": "0.50",
+   "evidence": "Adverse change in legal regulatory disclosure (added)."
+  },
+  {
+   "ticker": "UMBR",
+   "alpha": "+1.40%",
+   "confidence": "0.46",
+   "evidence": "Favourable change in guidance outlook disclosure (added)."
+  },
+  {
+   "ticker": "ELRA",
+   "alpha": "+1.37%",
+   "confidence": "0.50",
+   "evidence": "Favourable change in guidance outlook disclosure (modified)."
+  }
+ ],
+ "turnover": "25.00%",
+ "estimated_cost": "$12,500",
+ "tracking_error_before": "4.70%",
+ "tracking_error_after": "2.53%",
+ "volatility_before": "16.75%",
+ "volatility_after": "16.80%",
+ "beta_after": "0.94",
+ "compliance": "all rules pass",
+ "attention": [
+  "1 filing passage(s) withheld from the LLM as possible prompt injection"
+ ]
+}

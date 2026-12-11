@@ -1,0 +1,10 @@
+# Human review of the research (analyst) and of the views (PM).
+# Edit, then re-run `python -m llmbl run`: every override is applied, logged in the
+# memo under "What needs your attention", and recorded in manifest.json.
+
+rejected_findings: []
+#  - AAPL-25-000123-F02          # finding id from the memo or findings.jsonl
+
+view_overrides: {}
+#  MSFT: {alpha: 0.02, confidence: 0.6, reason: "channel checks contradict the filing read"}
+#  XOM:  {remove: true, reason: "view rests on a boilerplate change"}

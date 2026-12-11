@@ -1,0 +1,13 @@
+# downloaded data and LLM reply cache (recreated by `fetch`, `run` and `backtest`)
+/data/
+# synthetic workspace written by `python -m llmbl demo`
+/demo_workspace/
+# environment and tool caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+# personal values such as the SEC contact address; merged over settings.yaml
+config/*.local.yaml

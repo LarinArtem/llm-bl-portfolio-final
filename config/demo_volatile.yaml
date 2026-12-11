@@ -1,0 +1,57 @@
+# Demo: the same pipeline on 8 high-volatility stocks, with its own universe, IPS and holdings.
+#   python -m llmbl fetch --history --config config/demo_volatile.yaml
+#   python -m llmbl run --config config/demo_volatile.yaml          (--llm mock: free keyword reader)
+#   python -m llmbl backtest --config config/demo_volatile.yaml
+#   python -m llmbl dashboard --config config/demo_volatile.yaml
+# Personal values (the SEC contact address) go in config/demo_volatile.local.yaml (git-ignored).
+# Caches are shared with the main project (data/cache), so nothing is downloaded or paid for twice.
+
+universe_file: config/demo_volatile/universe.yaml
+ips_file: config/demo_volatile/ips.yaml
+holdings_file: config/demo_volatile/holdings.csv
+overrides_file: null
+output_dir: runs/demo_volatile
+portfolio_value: 1000000
+data_label: "DEMO: 8 high-volatility stocks chosen to show the pipeline. Illustrative, not a recommendation."
+
+data:
+  sec_user_agent: ""
+  history_start: "2021-01-01"
+  price_source: yahoo
+  filing_lag_days: 1
+  max_filing_age_days: 150
+
+research:
+  provider: anthropic
+  model: claude-haiku-5-5        # cheapest model: the whole demo backtest costs about a dollar
+  max_tokens: 16000
+  anonymize: true
+  max_calls_per_filing: 3
+  concurrency: 4
+  compact_diff: true
+  skip_date_only_changes: true
+
+views:
+  ic: 0.05
+  ic_mode: calibrated
+  min_materiality: 3
+  alpha_cap: 0.06
+  half_life_days: 90
+  priced_in_enabled: true
+  momentum_view: false
+
+risk:
+  lookback_days: 504
+  risk_aversion: 2.5
+  tau: 0.05
+  risk_free: 0.04
+  optimizer_cov: sample
+
+optimizer:
+  cost_bps: 10
+  min_trade: 0.0005
+
+backtest:
+  start: "2023-01-01"
+  rebalance: monthly
+  trade_lag_days: 1

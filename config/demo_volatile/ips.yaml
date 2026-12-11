@@ -1,0 +1,22 @@
+# Demo IPS for an 8-stock portfolio (set by humans; the pipeline never changes it).
+# Looser than the main IPS where 8 names make the main limits impossible.
+
+benchmark: equal_weighted        # a 5% cap is impossible with 8 names
+benchmark_cap: 0.25
+
+max_weight: 0.20                 # single name
+max_active_weight: 0.06          # |portfolio - benchmark| per name
+max_sector_weight: 0.45
+max_sector_active: 0.12
+cash_min: 0.005
+cash_max: 0.05
+max_tracking_error: 0.08         # ex-ante, annualised; these stocks are volatile
+max_turnover: 0.30               # one-way, per rebalance
+min_holdings: 5
+
+# The 5%/25% diversified-fund test cannot hold with 8 names (each is about 12.5%), so it is off.
+diversified_fund_rule: false
+issuer_threshold: 0.05
+issuer_aggregate: 0.25
+
+restricted: []

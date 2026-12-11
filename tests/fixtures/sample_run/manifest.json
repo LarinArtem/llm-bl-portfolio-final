@@ -1,0 +1,163 @@
+{
+ "run_id": "20261114-185200",
+ "as_of": "2025-12-31",
+ "information_cutoff": "2025-12-30",
+ "status": "PENDING_APPROVAL",
+ "package_version": "0.1.0",
+ "prompt_version": "2026-11-v1",
+ "prompt_fingerprint": "2a83e365c6d6",
+ "narrative_source": "drafted by mock:lexicon-v1+h0.08; all figures matched to the fact sheet",
+ "llm": "mock:lexicon-v1+h0.08",
+ "ic": 0.05,
+ "risk_obs": 504,
+ "shrinkage": 0.0292,
+ "settings_fingerprint": "91d4a3abeab88f6b",
+ "tau": 0.05,
+ "risk_aversion": 2.5,
+ "views_enabled": true,
+ "inputs": {
+  "ips": {
+   "file": "config/ips.yaml",
+   "sha256": "a2c9186539f234174e03d0cc335840a95a161da704fca9ea3e3fd6cf8a80bf05"
+  },
+  "universe": {
+   "file": "config/universe.yaml",
+   "sha256": "0e8cede23e3be2f7381aa8435507f4f327da86f623df32d0c34860313a26bc46"
+  },
+  "holdings": {
+   "file": "config/holdings.csv",
+   "sha256": "5ee1069733ac59b582d920062ebea1d7833665b5e7c7a58d143b7480cb108dd6"
+  }
+ },
+ "proposal_sha256": "7ca846cb99733bc40ed1439557c37d624a00c1eb2b3da42b8bf972acee99585a",
+ "filings_used": {
+  "ALDR": {
+   "new": "0009000001-25-000027",
+   "prior": "0009000001-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000001/000900000125000027/aldr-20250930.htm"
+  },
+  "BRSK": {
+   "new": "0009000002-25-000027",
+   "prior": "0009000002-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000002/000900000225000027/brsk-20250930.htm"
+  },
+  "CMBR": {
+   "new": "0009000003-25-000027",
+   "prior": "0009000003-24-000023",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000003/000900000325000027/cmbr-20250930.htm"
+  },
+  "DNMO": {
+   "new": "0009000004-25-000027",
+   "prior": "0009000004-25-000025",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000004/000900000425000027/dnmo-20250930.htm"
+  },
+  "ELRA": {
+   "new": "0009000005-25-000027",
+   "prior": "0009000005-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000005/000900000525000027/elra-20250930.htm"
+  },
+  "FNCH": {
+   "new": "0009000006-25-000027",
+   "prior": "0009000006-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000006/000900000625000027/fnch-20250930.htm"
+  },
+  "GLDE": {
+   "new": "0009000007-25-000027",
+   "prior": "0009000007-24-000023",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000007/000900000725000027/glde-20250930.htm"
+  },
+  "HXGN": {
+   "new": "0009000008-25-000027",
+   "prior": "0009000008-25-000025",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000008/000900000825000027/hxgn-20250930.htm"
+  },
+  "IVRY": {
+   "new": "0009000009-25-000027",
+   "prior": "0009000009-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000009/000900000925000027/ivry-20250930.htm"
+  },
+  "JNPR": {
+   "new": "0009000010-25-000027",
+   "prior": "0009000010-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000010/000900001025000027/jnpr-20250930.htm"
+  },
+  "KLMT": {
+   "new": "0009000011-25-000027",
+   "prior": "0009000011-24-000023",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000011/000900001125000027/klmt-20250930.htm"
+  },
+  "LMNA": {
+   "new": "0009000012-25-000027",
+   "prior": "0009000012-25-000025",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000012/000900001225000027/lmna-20250930.htm"
+  },
+  "MRDN": {
+   "new": "0009000013-25-000027",
+   "prior": "0009000013-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000013/000900001325000027/mrdn-20250930.htm"
+  },
+  "NRTH": {
+   "new": "0009000014-25-000027",
+   "prior": "0009000014-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000014/000900001425000027/nrth-20250930.htm"
+  },
+  "OKRA": {
+   "new": "0009000015-25-000027",
+   "prior": "0009000015-24-000023",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000015/000900001525000027/okra-20250930.htm"
+  },
+  "PLMA": {
+   "new": "0009000016-25-000027",
+   "prior": "0009000016-25-000025",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000016/000900001625000027/plma-20250930.htm"
+  },
+  "QRTZ": {
+   "new": "0009000017-25-000027",
+   "prior": "0009000017-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000017/000900001725000027/qrtz-20250930.htm"
+  },
+  "RDGE": {
+   "new": "0009000018-25-000027",
+   "prior": "0009000018-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000018/000900001825000027/rdge-20250930.htm"
+  },
+  "SLTE": {
+   "new": "0009000019-25-000027",
+   "prior": "0009000019-24-000023",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000019/000900001925000027/slte-20250930.htm"
+  },
+  "TRNT": {
+   "new": "0009000020-25-000027",
+   "prior": "0009000020-25-000025",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000020/000900002025000027/trnt-20250930.htm"
+  },
+  "UMBR": {
+   "new": "0009000021-25-000027",
+   "prior": "0009000021-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000021/000900002125000027/umbr-20250930.htm"
+  },
+  "VLTA": {
+   "new": "0009000022-25-000027",
+   "prior": "0009000022-25-000026",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000022/000900002225000027/vlta-20250930.htm"
+  },
+  "WSTN": {
+   "new": "0009000023-25-000027",
+   "prior": "0009000023-24-000023",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000023/000900002325000027/wstn-20250930.htm"
+  },
+  "XYLO": {
+   "new": "0009000024-25-000027",
+   "prior": "0009000024-25-000025",
+   "url": "https://www.sec.gov/Archives/edgar/data/9000024/000900002425000027/xylo-20250930.htm"
+  }
+ },
+ "exceptions": [
+  "GLDE: possible_prompt_injection:MDA-4"
+ ],
+ "relaxations": [],
+ "repairs": [
+  "5%/25% rule: all but the 2 largest positions capped at 5%"
+ ],
+ "human_overrides": []
+}

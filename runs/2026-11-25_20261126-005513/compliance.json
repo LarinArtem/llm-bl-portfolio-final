@@ -1,0 +1,86 @@
+[
+ {
+  "rule": "fully_allocated",
+  "limit": "weights + cash = 100%",
+  "value": "100.0000%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "long_only",
+  "limit": "no short positions",
+  "value": "min 1.0764%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "cash_band",
+  "limit": "0.50% to 5.00%",
+  "value": "1.70%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "single_name_limit",
+  "limit": "<= 8.00%",
+  "value": "5.80% (XOM)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "active_weight_limit",
+  "limit": "|w - b| <= 3.00%",
+  "value": "3.00% (JNJ)",
+  "status": "PASS",
+  "detail": "restricted names exempt"
+ },
+ {
+  "rule": "restricted_list",
+  "limit": "no holdings",
+  "value": "none held",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "sector_limit",
+  "limit": "<= 40.00%",
+  "value": "18.11% (Consumer Staples)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "sector_active_limit",
+  "limit": "|active| <= 6.00%",
+  "value": "6.00% (Industrials)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "tracking_error",
+  "limit": "<= 3.00%",
+  "value": "2.03%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "turnover",
+  "limit": "<= 20.00% one-way",
+  "value": "12.94%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "min_holdings",
+  "limit": ">= 15",
+  "value": "30",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "diversification_5_25",
+  "limit": "positions > 5% total <= 25%",
+  "value": "11.57% in 2 names",
+  "status": "PASS",
+  "detail": ""
+ }
+]

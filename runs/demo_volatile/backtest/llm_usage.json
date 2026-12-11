@@ -1,0 +1,23 @@
+{
+ "llm": "anthropic:claude-haiku-5-5",
+ "new_calls": {
+  "calls": 409,
+  "metered_calls": 409,
+  "input_tokens": 5266916,
+  "output_tokens": 1725216,
+  "max_tokens_stops": 0,
+  "batch_calls": 0,
+  "cost_usd": 1.3893,
+  "unpriced_models": []
+ },
+ "cached_calls": {
+  "calls": 0,
+  "metered_calls": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "max_tokens_stops": 0,
+  "batch_calls": 0,
+  "cost_usd": 0,
+  "unpriced_models": []
+ }
+}

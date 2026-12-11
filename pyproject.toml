@@ -1,0 +1,20 @@
+[project]
+name = "llmbl"
+version = "0.1.0"
+description = "LLM-generated filing views combined with Black-Litterman and constrained optimisation"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26", "pandas>=2.1", "scipy>=1.11", "scikit-learn>=1.3", "cvxpy>=1.4", "requests>=2.31",
+                "beautifulsoup4>=4.12", "lxml>=4.9", "pydantic>=2.5", "pyyaml>=6.0", "matplotlib>=3.8"]
+
+[project.optional-dependencies]
+live = ["anthropic>=2.14", "yfinance>=0.2.40"]
+dev = ["pytest>=7.4"]
+
+[tool.setuptools.packages.find]
+include = ["llmbl*"]
+
+[tool.setuptools.package-data]
+llmbl = ["report/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

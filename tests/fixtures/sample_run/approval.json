@@ -1,0 +1,10 @@
+{
+ "decision": "approve",
+ "reviewer": "Demo PM",
+ "comment": "Sample approval on synthetic data",
+ "decided_at": "2026-11-14T23:52:33+00:00",
+ "proposal_sha256": "7ca846cb99733bc40ed1439557c37d624a00c1eb2b3da42b8bf972acee99585a",
+ "proposal_status": "PENDING_APPROVAL",
+ "waivers_acknowledged": [],
+ "exception_approver": ""
+}

@@ -1,0 +1,24 @@
+# Investment Policy Statement limits (workflow step 1: set and approved by humans).
+# The pipeline reads this file and never changes it. All weights are fractions of NAV.
+
+benchmark: capped_cap_weighted   # capped_cap_weighted | cap_weighted | equal_weighted | file
+benchmark_cap: 0.05              # per-name cap of the capped benchmark
+# benchmark_file: config/benchmark.csv   # columns ticker,weight (when benchmark: file)
+
+max_weight: 0.08                 # single name
+max_active_weight: 0.03          # |portfolio - benchmark| per name
+max_sector_weight: 0.40
+max_sector_active: 0.06
+cash_min: 0.005
+cash_max: 0.05
+max_tracking_error: 0.03         # ex-ante, annualised
+max_turnover: 0.20               # one-way, per rebalance
+min_holdings: 15
+
+# Investment Company Act s.5(b)(1) diversified-fund test (5%/25% limb):
+# positions above 5% of assets may not total more than 25%.
+diversified_fund_rule: true
+issuer_threshold: 0.05
+issuer_aggregate: 0.25
+
+restricted: []                   # tickers that may not be held, e.g. [BA]

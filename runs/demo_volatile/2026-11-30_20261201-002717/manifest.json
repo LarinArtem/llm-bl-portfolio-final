@@ -1,0 +1,89 @@
+{
+ "run_id": "20261201-002717",
+ "as_of": "2026-11-30",
+ "information_cutoff": "2026-11-27",
+ "status": "PENDING_APPROVAL",
+ "package_version": "0.1.0",
+ "prompt_version": "2026-11-v1",
+ "prompt_fingerprint": "2a83e365c6d6",
+ "narrative_source": "template text (empty draft)",
+ "llm": "anthropic:claude-haiku-5-5",
+ "ic": 0.05,
+ "risk_obs": 504,
+ "shrinkage": 0.5862,
+ "settings_fingerprint": "f43a34dbdcdfb40b",
+ "tau": 0.05,
+ "risk_aversion": 2.5,
+ "views_enabled": true,
+ "inputs": {
+  "ips": {
+   "file": "config/demo_volatile/ips.yaml",
+   "sha256": "642b53ba2b57572c3c415e842de7a07261f5edec79f2f454d8f89b448ccbbf35"
+  },
+  "universe": {
+   "file": "config/demo_volatile/universe.yaml",
+   "sha256": "8106ac898d3942378adf2b37805ebec4e8d67505bf2a7b27f86479cba607a6cf"
+  },
+  "holdings": {
+   "file": "config/demo_volatile/holdings.csv",
+   "sha256": "5b29f6efa0986c141ec2d1379c6f63a3357106960037660e418facb22e59708e"
+  }
+ },
+ "proposal_sha256": "ea8ca58ceee039d77b7e50cd3aafec80dd809e87812f60996c8b38e3ad920e35",
+ "filings_used": {
+  "TSLA": {
+   "new": "0001628280-26-066775",
+   "prior": "0001628280-26-049270",
+   "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm"
+  },
+  "CVNA": {
+   "new": "0001690820-26-000067",
+   "prior": "0001690820-26-000055",
+   "url": "https://www.sec.gov/Archives/edgar/data/1690820/000169082026000067/cvna-20260930.htm"
+  },
+  "AMD": {
+   "new": "0000002488-26-000191",
+   "prior": "0000002488-26-000123",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm"
+  },
+  "PLTR": {
+   "new": "0001321655-26-000048",
+   "prior": "0001321655-26-000041",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/pltr-20260930.htm"
+  },
+  "COIN": {
+   "new": "0001679788-26-000122",
+   "prior": "0001679788-26-000088",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000122/coin-20260930.htm"
+  },
+  "AFRM": {
+   "new": "0001628280-26-071153",
+   "prior": "0001628280-26-032294",
+   "url": "https://www.sec.gov/Archives/edgar/data/1820953/000162828026071153/afrm-20260930.htm"
+  },
+  "MRNA": {
+   "new": "0001682852-26-000197",
+   "prior": "0001682852-26-000150",
+   "url": "https://www.sec.gov/Archives/edgar/data/1682852/000168285226000197/mrna-20260930.htm"
+  },
+  "FCX": {
+   "new": "0000831259-26-000051",
+   "prior": "0000831259-26-000036",
+   "url": "https://www.sec.gov/Archives/edgar/data/831259/000083125926000051/fcx-20260930.htm"
+  }
+ },
+ "exceptions": [
+  "TSLA: section_not_found:risk_factors:new_filing",
+  "CVNA: section_not_found:risk_factors:new_filing",
+  "AMD: passages_dropped_for_budget:5",
+  "PLTR: passages_dropped_for_budget:23",
+  "COIN: section_not_found:risk_factors:new_filing",
+  "AFRM: section_not_found:risk_factors:new_filing",
+  "MRNA: section_not_found:risk_factors:prior_filing",
+  "MRNA: finding_rejected_schema:MRNA-26-000197-F16:('category',)",
+  "FCX: passages_dropped_for_budget:85"
+ ],
+ "relaxations": [],
+ "repairs": [],
+ "human_overrides": []
+}

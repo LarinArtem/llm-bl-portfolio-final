@@ -1,0 +1,66 @@
+{
+ "as_of": "2026-11-30",
+ "information_cutoff": "2026-11-27",
+ "status": "PENDING_APPROVAL",
+ "names_reviewed": 8,
+ "views": 4,
+ "findings_verified": 189,
+ "findings_dropped": 0,
+ "top_buys": [
+  {
+   "ticker": "AFRM",
+   "trade": "+5.14%"
+  },
+  {
+   "ticker": "MRNA",
+   "trade": "+4.43%"
+  },
+  {
+   "ticker": "CVNA",
+   "trade": "+3.18%"
+  }
+ ],
+ "top_sells": [
+  {
+   "ticker": "TSLA",
+   "trade": "-7.52%"
+  },
+  {
+   "ticker": "PLTR",
+   "trade": "-2.51%"
+  },
+  {
+   "ticker": "FCX",
+   "trade": "-0.55%"
+  }
+ ],
+ "view_drivers": [
+  {
+   "ticker": "AMD",
+   "alpha": "-3.14%",
+   "confidence": "0.42",
+   "evidence": "Third-quarter net revenue rose about 45% year over year to $13.4 billion, driven mainly by Data Center."
+  },
+  {
+   "ticker": "CVNA",
+   "alpha": "+2.32%",
+   "confidence": "0.50",
+   "evidence": "Retail unit sales rose 39.4% year over year in the quarter, and nine-month retail units rose 39.0%. This volume growth is the main driver of the revenue increase."
+  },
+  {
+   "ticker": "AFRM",
+   "alpha": "+2.16%",
+   "confidence": "0.50",
+   "evidence": "GMV for the quarter reached $14.4 billion, up about 34% year over year, driven by direct-to-consumer products including Affirm Card and growth in active merchants, consumers and transactions per consumer."
+  }
+ ],
+ "turnover": "14.60%",
+ "estimated_cost": "$257",
+ "tracking_error_before": "8.45%",
+ "tracking_error_after": "1.10%",
+ "volatility_before": "35.34%",
+ "volatility_after": "37.09%",
+ "beta_after": "0.99",
+ "compliance": "all rules pass",
+ "attention": []
+}

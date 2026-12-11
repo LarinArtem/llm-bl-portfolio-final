@@ -1,0 +1,79 @@
+[
+ {
+  "rule": "fully_allocated",
+  "limit": "weights + cash = 100%",
+  "value": "100.0000%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "long_only",
+  "limit": "no short positions",
+  "value": "min 11.4787%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "cash_band",
+  "limit": "0.50% to 5.00%",
+  "value": "0.50%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "single_name_limit",
+  "limit": "<= 20.00%",
+  "value": "13.18% (CVNA)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "active_weight_limit",
+  "limit": "|w - b| <= 6.00%",
+  "value": "1.02% (AMD)",
+  "status": "PASS",
+  "detail": "restricted names exempt"
+ },
+ {
+  "rule": "restricted_list",
+  "limit": "no holdings",
+  "value": "none held",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "sector_limit",
+  "limit": "<= 45.00%",
+  "value": "25.65% (Consumer Discretionary)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "sector_active_limit",
+  "limit": "|active| <= 12.00%",
+  "value": "1.03% (Information Technology)",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "tracking_error",
+  "limit": "<= 8.00%",
+  "value": "1.10%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "turnover",
+  "limit": "<= 30.00% one-way",
+  "value": "14.60%",
+  "status": "PASS",
+  "detail": ""
+ },
+ {
+  "rule": "min_holdings",
+  "limit": ">= 5",
+  "value": "8",
+  "status": "PASS",
+  "detail": ""
+ }
+]

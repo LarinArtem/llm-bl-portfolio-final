@@ -1,0 +1,10 @@
+# Demo universe: 8 high-volatility US stocks across 5 sectors, all filing 10-Ks and 10-Qs since before 2023.
+securities:
+  - {ticker: TSLA, name: "Tesla Inc", sector: Consumer Discretionary}
+  - {ticker: CVNA, name: "Carvana Co", sector: Consumer Discretionary}
+  - {ticker: AMD, name: "Advanced Micro Devices Inc", sector: Information Technology}
+  - {ticker: PLTR, name: "Palantir Technologies Inc", sector: Information Technology}
+  - {ticker: COIN, name: "Coinbase Global Inc", sector: Financials}
+  - {ticker: AFRM, name: "Affirm Holdings Inc", sector: Financials}
+  - {ticker: MRNA, name: "Moderna Inc", sector: Health Care}
+  - {ticker: FCX, name: "Freeport-McMoRan Inc", sector: Materials}
